@@ -5,12 +5,14 @@
 	export let skills: string;
 </script>
 
-<article class="project-card">
-	<div class="project-title">
+<li class="entry">
+	<div class="entry-head">
 		<h3>{projectName}</h3>
-		<span>{date}</span>
+		<span class="meta">{date}</span>
 	</div>
 	<p>{description}</p>
-	<div class="skills-line"><span>Toolkit /</span> {skills}</div>
-	<div class="project-links"><slot /></div>
-</article>
+	<p class="meta">{skills}</p>
+	{#if $$slots.default}
+		<p><slot /></p>
+	{/if}
+</li>

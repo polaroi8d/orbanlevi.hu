@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	export let logo: string = '';
-	export let position: string = '';
+	export let position: string;
 	export let companyName: string;
 	export let companyUrl = '';
 	export let description: string;
 	export let skills = '';
+	/** e.g. "Sep 2025 – May 2026 · 8 mos". The part after " · " is the length. */
 	export let dateIntervall: string;
-	// Optional YYYY-MM start month for ongoing roles.
+	/** Optional YYYY-MM start month for ongoing roles; the length is computed. */
 	export let startMonth = '';
 	let currentDate: Date | undefined;
 
@@ -29,40 +29,27 @@
 			.join(' ');
 	}
 
+	$: [dates, fixedDuration = ''] = dateIntervall.split(' · ');
 	$: duration = startMonth
 		? currentDate
 			? ongoingDuration(startMonth, currentDate)
 			: ''
-		: dateIntervall.split(' · ')[1] || '';
+		: fixedDuration;
 </script>
 
-<article class="experience-entry">
-	<div class="experience-header">
-		<div class="experience-identity">
-			{#if logo}
-				<div class="company-logo">
-					<img src="companies/{logo}" alt={companyName} />
-				</div>
-			{/if}
-			<div class="role-info">
-				<h3>{position || companyName}</h3>
-				{#if companyUrl}<a href={companyUrl} target="_blank" rel="noreferrer" class="company-name"
-						>{companyName} ↗</a
-					>{:else}<span class="company-name">{companyName}</span>{/if}
-				<div class="role-date">
-					{dateIntervall.split(' · ')[0]}{#if duration}
-						· <span class="font-bold">{duration}</span>{/if}
-				</div>
-			</div>
-		</div>
+<li class="entry">
+	<div class="entry-head">
+		<h3>{position}</h3>
+		<span class="meta"
+			>{dates}{#if duration}&nbsp;· {duration}{/if}</span
+		>
 	</div>
-	<div class="experience-description">
-		{description}
-	</div>
+	<p class="entry-sub">
+		{#if companyUrl}<a href={companyUrl} target="_blank" rel="noreferrer">{companyName}</a
+			>{:else}{companyName}{/if}
+	</p>
+	<p>{description}</p>
 	{#if skills}
-		<div class="skills-line">
-			<span>Toolkit /</span>
-			{skills}
-		</div>
+		<p class="meta">{skills}</p>
 	{/if}
-</article>
+</li>
